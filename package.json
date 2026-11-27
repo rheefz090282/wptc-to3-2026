@@ -1,0 +1,8 @@
+{
+  "name": "wptc-to3-2026",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "echo Static WPTC TO3 build" },
+  "dependencies": { "@netlify/blobs": "^10.0.0" }
+}

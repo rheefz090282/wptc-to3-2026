@@ -1,0 +1,9 @@
+HASIL PEKERJAAN AWAL TO3
+- Proyek baru terpisah: WPTC TO3 2026.
+- Dokumen sumber utama berhasil ditemukan dan dibaca dari Library: 8 SOAL TRYOUT 3 - 28 NOV 2026.docx.
+- Halaman soal asli dirender ke gambar; halaman kunci/pembahasan tidak dimasukkan ke folder publik.
+- Total: 195 nomor (25 x 7 mapel + 20 Matematika Numerik).
+- Urutan mapel tetap sesuai spesifikasi.
+- Timer global: 90 menit.
+- Frontend, autosave/resume, Netlify Functions, dan endpoint hasil disiapkan.
+- Belum deploy; belum ada database CAT yang disentuh; importer CAT belum diintegrasikan.

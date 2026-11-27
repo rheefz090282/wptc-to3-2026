@@ -1,0 +1,19 @@
+KONTRAK DATA IMPOR HASIL TO3 (belum diintegrasikan ke CAT)
+
+GET /.netlify/functions/admin-result?code=TO3-...
+Header: Authorization: Bearer <TO3_ADMIN_SECRET>
+
+Respons JSON:
+{
+  "ok": true,
+  "result": {
+    "exam": "TO3-BIMTEK-WPTC-2026",
+    "participant": {"fullName":"...","username":"...","school":"...","destination":"..."},
+    "startedAt": 0,
+    "finishedAt": 0,
+    "answers": {"twk":{"1":"A"}, "pu":{}, "polri":{}, "tni":{}, "bi":{}, "en":{}, "math":{}, "psych":{}},
+    "questionOrder": {"twk":[...], "pu":[...], "polri":[...], "tni":[...], "bi":[...], "en":[...], "math":[...], "psych":[...]}
+  }
+}
+
+Importer CAT harus memetakan username/peserta, identitas ujian TO3, jawaban, dan urutan soal ke skema CAT yang telah diverifikasi. Jangan menulis ke tabel sebelum skema dan aturan duplikasi diperiksa. Formula nilai total: Akademik 55% + Psikologi 45%.
