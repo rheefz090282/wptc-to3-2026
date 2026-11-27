@@ -8,8 +8,32 @@ function saveLocal(){if(!session)return;localStorage.setItem(localKey(),JSON.str
 function showExam(){ $('#landing').classList.add('hidden');$('#result').classList.add('hidden');$('#exam').classList.remove('hidden');$('#participantName').textContent=session.participant.fullName;$('#participantMeta').textContent=`${session.participant.school} · ${session.participant.destination}`;renderNav();renderQuestion();startClock(); }
 function renderNav(){const nav=$('#subjectNav');nav.innerHTML='';window.TO3_SUBJECTS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.className=(i===subjectIndex?'active ':'')+(Object.keys(session.answers[s.id]||{}).length===s.count?'done':'');b.onclick=()=>{subjectIndex=i;questionIndex=0;renderNav();renderQuestion()};nav.append(b)})}
 function renderQuestion(){const s=subject(),order=session.questionOrder[s.id]||Array.from({length:s.count},(_,i)=>i+1),q=order[questionIndex];$('#subjectTitle').textContent=s.name;$('#questionTitle').textContent=`Nomor ${q}`;$('#progress').textContent=`${questionIndex+1} dari ${s.count} · ${Object.keys(session.answers[s.id]||{}).length} terjawab`;const src=$('#sourcePages');src.innerHTML='';s.pages.forEach((p,i)=>{const im=document.createElement('img');im.loading='lazy';im.alt=`Lembar sumber ${s.name} halaman ${i+1}`;im.src='/assets/source-pages/'+p;src.append(im)});const answers=$('#answers');answers.innerHTML='';s.options.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='answer'+(session.answers[s.id]?.[q]===a?' selected':'');b.textContent=a;b.onclick=()=>choose(q,a);answers.append(b)});$('#prevQ').disabled=questionIndex===0&&subjectIndex===0;$('#nextQ').textContent=questionIndex===s.count-1?(subjectIndex===7?'Selesai':'Mapel berikutnya'):'Berikutnya';}
-function choose(q,a){const s=subject();session.answers[s.id]=session.answers[s.id]||{};session.answers[s.id][q]=a;saveLocal();renderQuestion();renderNav();saveQueue=saveQueue.then(()=>request({action:'save',sessionId:session.id,subject:s.id,question:q,answer:a})).catch(()=>{toast('Jawaban tersimpan di perangkat; akan disinkronkan saat internet kembali.')});}
-$('#prevQ').onclick=()=>{if(questionIndex>0)questionIndex--;else if(subjectIndex>0){subjectIndex--;questionIndex=(window.TO3_SUBJECTS[subjectIndex].count)-1}renderNav();renderQuestion()};
+function choose(q,a){
+  const s=subject();
+  session.answers[s.id]=session.answers[s.id]||{};
+  session.answers[s.id][q]=a;
+  saveLocal();
+
+  saveQueue=saveQueue.then(()=>request({
+    action:'save',
+    sessionId:session.id,
+    subject:s.id,
+    question:q,
+    answer:a
+  })).catch(()=>{
+    toast('Jawaban tersimpan di perangkat; akan disinkronkan saat internet kembali.');
+  });
+
+  if(questionIndex<s.count-1){
+    questionIndex++;
+  }else if(subjectIndex<window.TO3_SUBJECTS.length-1){
+    subjectIndex++;
+    questionIndex=0;
+  }
+
+  renderNav();
+  renderQuestion();
+}
 $('#nextQ').onclick=()=>{if(questionIndex<subject().count-1)questionIndex++;else if(subjectIndex<7){subjectIndex++;questionIndex=0}else{finish(false);return}renderNav();renderQuestion()};
 function startClock(){clearInterval(tick);const draw=()=>{const ms=Math.max(0,session.deadline-Date.now()),sec=Math.ceil(ms/1000);$('#timer').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;if(ms<=0){clearInterval(tick);finish(true)}};draw();tick=setInterval(draw,1000)}
 async function syncLocal(){const d=JSON.parse(localStorage.getItem(localKey())||'{}');for(const [sid,qs] of Object.entries(d.answers||{})){for(const [q,a] of Object.entries(qs)){if(session.answers[sid]?.[q]!==a){try{await request({action:'save',sessionId:session.id,subject:sid,question:Number(q),answer:a});session.answers[sid]=session.answers[sid]||{};session.answers[sid][q]=a}catch{}}}}saveLocal()}
