@@ -3,7 +3,16 @@ import { createHash, randomBytes } from 'node:crypto';
 const store = getStore('wptc-to3-2026');
 const ORDER = [ ['twk',25],['pu',25],['polri',25],['tni',25],['bi',25],['en',25],['math',20],['psych',25] ];
 const OPTIONS = {twk:'ABCDE',pu:'ABCDE',polri:'ABCDE',tni:'ABCDE',bi:'ABCDE',en:'ABCD',math:'ABCD',psych:'ABCDE'};
-const json = (statusCode, body) => ({statusCode,headers:{'content-type':'application/json','cache-control':'no-store','access-control-allow-origin':'*','access-control-allow-headers':'content-type,authorization','access-control-allow-methods':'POST,OPTIONS'},body:JSON.stringify(body)});
+const json = (statusCode, body) => new Response(JSON.stringify(body), {
+  status: statusCode,
+  headers: {
+    'content-type': 'application/json',
+    'cache-control': 'no-store',
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'content-type,authorization',
+    'access-control-allow-methods': 'POST,OPTIONS'
+  }
+});
 const userKey = u => 'user:'+createHash('sha256').update(String(u).trim().toLowerCase()).digest('hex');
 const shuffle = a => { const x=[...a]; for(let i=x.length-1;i>0;i--){const j=randomBytes(4).readUInt32BE(0)%(i+1);[x[i],x[j]]=[x[j],x[i]];} return x; };
 const readSession = async id => await store.get('session:'+id,{type:'json'});
@@ -11,7 +20,7 @@ export default async (req) => {
  if(req.method==='OPTIONS') return json(200,{ok:true});
  if(req.method!=='POST') return json(405,{error:'Method not allowed'});
  try {
-  const body=JSON.parse(req.body||'{}'); const action=body.action;
+  const body=await req.json(); const action=body.action;
   if(action==='start'){
    const p=body.participant||{}; const username=String(p.username||'').trim();
    if(!username||!p.fullName||!p.school||!p.destination||p.integrity!==true) return json(400,{error:'Data peserta dan Pakta Integritas wajib lengkap.'});
